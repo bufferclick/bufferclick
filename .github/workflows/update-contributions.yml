@@ -2,8 +2,8 @@ name: Update Total Contributions
 
 on:
   schedule:
-    - cron: '0 */12 * * *' # Updates every 12 hours
-  workflow_dispatch: # Lets you run it manually right now
+    - cron: '0 */12 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -14,22 +14,36 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch total contributions and update SVG
+      - name: Fetch all-time contributions and update SVG
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.CONTRIB_TOKEN }}
         run: |
-          TOTAL=$(gh api graphql -f query='
+          YEARS=$(gh api graphql -f query='
             query {
               user(login: "bufferclick") {
                 contributionsCollection {
-                  contributionCalendar {
-                    totalContributions
-                  }
+                  contributionYears
                 }
               }
-            }' --jq '.data.user.contributionsCollection.contributionCalendar.totalContributions')
+            }' --jq '.data.user.contributionsCollection.contributionYears[]')
 
-          sed -i -E "s/Total Contributions: [0-9,]+/Total Contributions: $TOTAL/" total-contributions.svg
+          TOTAL=0
+          for YEAR in $YEARS; do
+            COUNT=$(gh api graphql -f query="
+              query {
+                user(login: \"bufferclick\") {
+                  contributionsCollection(from: \"${YEAR}-01-01T00:00:00Z\", to: \"${YEAR}-12-31T23:59:59Z\") {
+                    contributionCalendar {
+                      totalContributions
+                    }
+                  }
+                }
+              }" --jq '.data.user.contributionsCollection.contributionCalendar.totalContributions')
+            TOTAL=$((TOTAL + COUNT))
+          done
+
+          FORMATTED=$(printf "%'d" $TOTAL)
+          sed -i -E "s/Total Contributions: [0-9,]+/Total Contributions: $FORMATTED/" total-contributions.svg
 
       - name: Commit updated SVG
         run: |

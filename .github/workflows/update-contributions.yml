@@ -14,18 +14,24 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Fetch all-time contributions and generate SVG
+      - name: Fetch stats and generate SVG
         env:
           GH_TOKEN: ${{ secrets.CONTRIB_TOKEN }}
         run: |
-          YEARS=$(gh api graphql -f query='
+          DATA=$(gh api graphql -f query='
             query {
               user(login: "bufferclick") {
+                pullRequests {
+                  totalCount
+                }
                 contributionsCollection {
                   contributionYears
                 }
               }
-            }' --jq '.data.user.contributionsCollection.contributionYears[]')
+            }')
+
+          PRS=$(echo "$DATA" | jq -r '.data.user.pullRequests.totalCount')
+          YEARS=$(echo "$DATA" | jq -r '.data.user.contributionsCollection.contributionYears[]')
 
           TOTAL=0
           for YEAR in $YEARS; do
@@ -42,12 +48,17 @@ jobs:
             TOTAL=$((TOTAL + COUNT))
           done
 
-          FORMATTED=$(printf "%'d" $TOTAL)
-          NS="http://www.w3.org/2000/svg"
+          FMT_TOTAL=$(printf "%'d" $TOTAL)
+          FMT_PRS=$(printf "%'d" $PRS)
+          NS="http://w3.org"
+
           cat <<EOF > total-contributions.svg
-          <svg xmlns="$NS" width="420" height="45" viewBox="0 0 420 45">
+          <svg xmlns="$NS" width="420" height="75" viewBox="0 0 420 75">
             <text x="50%" y="30" text-anchor="middle" fill="#F4A4B8" font-family="'Courier New', Courier, monospace" font-weight="bold" font-size="22" letter-spacing="1.5">
-              Total Contributions: $FORMATTED
+              Total Contributions: $FMT_TOTAL
+            </text>
+            <text x="50%" y="62" text-anchor="middle" fill="#F4A4B8" font-family="'Courier New', Courier, monospace" font-weight="bold" font-size="22" letter-spacing="1.5">
+              Total PRs: $FMT_PRS
             </text>
           </svg>
           EOF
@@ -58,7 +69,7 @@ jobs:
           git config user.email "github-actions[bot]@https://github.com"
           git add total-contributions.svg
           if ! git diff --staged --quiet; then
-            git commit -m "Update total contributions"
+            git commit -m "Update profile stats"
             git pull --rebase
             git push
           fi

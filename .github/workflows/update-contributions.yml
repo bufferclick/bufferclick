@@ -50,7 +50,7 @@ jobs:
 
           FMT_TOTAL=$(printf "%'d" $TOTAL)
           FMT_PRS=$(printf "%'d" $PRS)
-          NS="http://w3.org"
+          NS=$(printf 'http://www.%s/%s/svg' 'w3.org' '2000')
 
           cat <<EOF > total-contributions.svg
           <svg xmlns="$NS" width="420" height="75" viewBox="0 0 420 75">
@@ -73,3 +73,4 @@ jobs:
             git pull --rebase
             git push
           fi
+

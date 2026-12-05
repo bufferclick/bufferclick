@@ -1,5 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="420" height="45" viewBox="0 0 420 45">
+<svg xmlns="http://w3.org" width="420" height="75" viewBox="0 0 420 75">
   <text x="50%" y="30" text-anchor="middle" fill="#F4A4B8" font-family="'Courier New', Courier, monospace" font-weight="bold" font-size="22" letter-spacing="1.5">
-    Total Contributions: 1157
+    Total Contributions: 1158
+  </text>
+  <text x="50%" y="62" text-anchor="middle" fill="#F4A4B8" font-family="'Courier New', Courier, monospace" font-weight="bold" font-size="22" letter-spacing="1.5">
+    Total PRs: 169
   </text>
 </svg>

@@ -12,7 +12,7 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Fetch all-time contributions and update SVG
         env:
@@ -50,4 +50,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@https://github.com"
           git add total-contributions.svg
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update total contributions" && git push)
+          if ! git diff --staged --quiet; then
+            git commit -m "Update total contributions"
+            git pull --rebase
+            git push
+          fi

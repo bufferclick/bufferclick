@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Fetch all-time contributions and update SVG
+      - name: Fetch all-time contributions and generate SVG
         env:
           GH_TOKEN: ${{ secrets.CONTRIB_TOKEN }}
         run: |
@@ -43,7 +43,14 @@ jobs:
           done
 
           FORMATTED=$(printf "%'d" $TOTAL)
-          sed -i -E "s/Total Contributions: [0-9,]+/Total Contributions: $FORMATTED/" total-contributions.svg
+          NS="http://www.w3.org/2000/svg"
+          cat <<EOF > total-contributions.svg
+          <svg xmlns="$NS" width="420" height="45" viewBox="0 0 420 45">
+            <text x="50%" y="30" text-anchor="middle" fill="#F4A4B8" font-family="'Courier New', Courier, monospace" font-weight="bold" font-size="22" letter-spacing="1.5">
+              Total Contributions: $FORMATTED
+            </text>
+          </svg>
+          EOF
 
       - name: Commit updated SVG
         run: |
